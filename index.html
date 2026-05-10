@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从零学习大模型 & AI Agent：GitHub 高质量开源项目完全指南</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card-bg: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #f0883e;
+    --accent4: #bc8cff;
+    --danger: #f85149;
+    --code-bg: #1c2128;
+    --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    --gradient-5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── Navigation ─── */
+  .top-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(13, 17, 23, 0.92);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 56px;
+    font-size: 0.875rem;
+  }
+  .top-nav .logo {
+    font-weight: 700;
+    font-size: 1rem;
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-right: auto;
+  }
+  .top-nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.15s;
+    white-space: nowrap;
+  }
+  .top-nav a:hover { color: var(--text); }
+
+  /* ─── Hero ─── */
+  .hero {
+    margin-top: 56px;
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(102, 126, 234, 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, rgba(79, 172, 254, 0.10) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 0%, rgba(67, 233, 123, 0.06) 0%, transparent 50%);
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 .gradient-text {
+    background: var(--gradient-3);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero .subtitle {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    max-width: 640px;
+    margin: 0 auto 1.5rem;
+  }
+  .hero .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.9rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent2);
+    background: rgba(63, 185, 80, 0.1);
+    border: 1px solid rgba(63, 185, 80, 0.2);
+  }
+
+  /* ─── Container ─── */
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+
+  /* ─── Section headings ─── */
+  .section-heading {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 3.5rem 0 1.5rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: -0.01em;
+  }
+  .subsection-heading {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 2.5rem 0 1rem;
+    color: #e6edf3;
+  }
+
+  /* ─── TOC ─── */
+  .toc {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+  }
+  .toc h3 { font-size: 1rem; margin-bottom: 1rem; color: var(--accent); }
+  .toc ol { padding-left: 1.3rem; }
+  .toc li { margin-bottom: 0.35rem; }
+  .toc a { color: var(--text); text-decoration: none; font-size: 0.9rem; }
+  .toc a:hover { color: var(--accent); }
+  .toc .toc-l2 { padding-left: 1.5rem; list-style: circle; font-size: 0.85rem; color: var(--text-muted); }
+
+  /* ─── Project Cards ─── */
+  .project-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.6rem 1.8rem;
+    margin: 1.2rem 0;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card:hover {
+    border-color: #58a6ff55;
+    box-shadow: 0 4px 24px rgba(88, 166, 255, 0.06);
+  }
+  .project-card .card-accent {
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    border-radius: 4px 0 0 4px;
+  }
+  .project-card .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .project-card .card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .project-card .card-title a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .project-card .card-title a:hover { text-decoration: underline; }
+  .project-card .stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: rgba(240, 136, 62, 0.12);
+    color: var(--accent3);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .project-card .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .project-card .meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 6px;
+    background: var(--code-bg);
+    font-size: 0.78rem;
+  }
+  .project-card .desc { color: var(--text); margin-bottom: 0.6rem; font-size: 0.92rem; }
+  .project-card .why { background: rgba(88, 166, 255, 0.04); border-left: 3px solid var(--accent); padding: 0.5rem 0.8rem; border-radius: 0 6px 6px 0; margin: 0.75rem 0; font-size: 0.88rem; color: #b1c8e3; }
+  .project-card .takeaways { margin: 0.5rem 0 0; }
+  .project-card .takeaways li { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.15rem; }
+  .project-card .takeaways li::marker { color: var(--accent2); }
+
+  .difficulty { display: inline-block; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 500; }
+  .diff-beginner { background: rgba(63,185,80,0.12); color: var(--accent2); }
+  .diff-intermediate { background: rgba(240,136,62,0.12); color: var(--accent3); }
+  .diff-advanced { background: rgba(248,81,73,0.12); color: var(--danger); }
+
+  /* ─── Learning Path ─── */
+  .path-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem 1.8rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+  .path-box h4 { font-size: 0.95rem; margin-bottom: 0.8rem; color: var(--accent4); }
+  .path-steps {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .path-steps .step {
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    transition: border-color 0.15s;
+  }
+  .path-steps .step:hover { border-color: var(--accent); }
+  .path-steps .arrow { color: var(--accent3); font-weight: 700; font-size: 1rem; }
+
+  /* ─── Hardware Table ─── */
+  .hw-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.2rem 0;
+    font-size: 0.88rem;
+  }
+  .hw-table th, .hw-table td {
+    padding: 0.6rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .hw-table th { color: var(--accent); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .hw-table tr:hover td { background: rgba(255,255,255,0.01); }
+
+  /* ─── Phase Grid ─── */
+  .phase-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.6rem;
+    margin: 1rem 0;
+    font-size: 0.82rem;
+  }
+  .phase-grid .ph-cell { padding: 0.5rem 0.8rem; background: var(--code-bg); border-radius: 6px; }
+  .phase-grid .ph-header { font-weight: 700; color: var(--accent); font-size: 0.78rem; text-transform: uppercase; }
+  @media (max-width: 680px) { .phase-grid { grid-template-columns: 1fr; } }
+
+  /* ─── Phase schedule ─── */
+  .schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+  }
+  .schedule-table th, .schedule-table td {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .schedule-table th { background: var(--code-bg); font-weight: 600; font-size: 0.8rem; }
+  .schedule-table .s-week { color: var(--accent3); font-weight: 600; white-space: nowrap; }
+
+  /* ─── Principles ─── */
+  .principles {
+    counter-reset: principle;
+    list-style: none;
+    padding: 0;
+  }
+  .principles li {
+    counter-increment: principle;
+    padding: 0.8rem 1rem 0.8rem 3rem;
+    position: relative;
+    margin-bottom: 0.5rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+  .principles li::before {
+    content: counter(principle);
+    position: absolute;
+    left: 0.8rem;
+    top: 0.75rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--gradient-1);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ─── Footer ─── */
+  .site-footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 768px) {
+    .top-nav { padding: 0 1rem; gap: 0.8rem; font-size: 0.75rem; height: 48px; }
+    .top-nav .logo { font-size: 0.85rem; }
+    .top-nav a.toc-link { display: none; }
+    .hero { padding: 3.5rem 1rem 2rem; }
+    .hero h1 { font-size: 1.5rem; }
+    .container { padding: 0 1rem 2rem; }
+    .project-card { padding: 1.2rem 1rem; }
+    .section-heading { font-size: 1.3rem; }
+    .toc { padding: 1rem 1.2rem; }
+    .path-steps { font-size: 0.72rem; }
+  }
+
+  /* Smooth scroll */
+  html { scroll-behavior: smooth; }
+
+  /* Copy to clipboard transition */
+  ::selection { background: rgba(88, 166, 255, 0.25); }
+</style>
+</head>
+<body>
+
+<!-- ── Top Navigation ── -->
+<nav class="top-nav">
+  <span class="logo">LLM & Agent Guide</span>
+  <a href="#part1" class="toc-link">大模型</a>
+  <a href="#part2" class="toc-link">AI Agent</a>
+  <a href="#part3" class="toc-link">综合建议</a>
+  <a href="#toc">目录</a>
+</nav>
+
+<!-- ── Hero ── -->
+<header class="hero">
+  <h1>从零学习 <span class="gradient-text">大模型</span> & <span style="background: var(--gradient-2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Agent</span></h1>
+  <p class="subtitle">GitHub 高质量开源项目完全指南 —— 系统梳理从入门到生产的每一个关键项目</p>
+  <span class="badge">📅 更新于 2026-05-10 · 全部项目 Star 数源自 GitHub API</span>
+</header>
+
+<div class="container">
+
+<!-- ── TOC ── -->
+<nav class="toc" id="toc">
+  <h3>📑 目录</h3>
+  <ol>
+    <li><a href="#part1">第一部分：从零学习搭建大模型</a>
+      <ol class="toc-l2">
+        <li><a href="#s1-1">入门级：理解核心原理</a></li>
+        <li><a href="#s1-2">进阶级：动手实践</a></li>
+        <li><a href="#s1-3">高级/生产级：训练与微调</a></li>
+        <li><a href="#s1-4">推理与部署</a></li>
+        <li><a href="#s1-5">推荐学习路径</a></li>
+      </ol>
+    </li>
+    <li><a href="#part2">第二部分：学习搭建 AI Agent</a>
+      <ol class="toc-l2">
+        <li><a href="#s2-1">入门级：理解 Agent 概念</a></li>
+        <li><a href="#s2-2">进阶级：主流框架</a></li>
+        <li><a href="#s2-3">高级/生产级：企业级应用</a></li>
+        <li><a href="#s2-4">综合资源合集</a></li>
+        <li><a href="#s2-5">推荐学习路径</a></li>
+      </ol>
+    </li>
+    <li><a href="#part3">第三部分：综合建议</a></li>
+  </ol>
+</nav>
+
+<!-- ═══════════════════════ PART 1 ═══════════════════════ -->
+<h2 class="section-heading" id="part1">第一部分：从零学习搭建大模型</h2>
+
+<!-- 1.1 -->
+<h3 class="subsection-heading" id="s1-1">1.1 入门级：理解核心原理</h3>
+
+<!-- micrograd -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-4);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/karpathy/micrograd" target="_blank" rel="noopener">karpathy/micrograd</a></span>
+    <span class="stars">⭐ 15,800+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">👤 Andrej Karpathy</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-beginner">入门</span>
+  </div>
+  <p class="desc">一个微型的标量值自动求导引擎，以及基于它构建的微型神经网络库。整个项目的核心代码不到 <strong>200 行</strong>，是理解反向传播和自动微分的最佳起点。</p>
+  <div class="why"><strong>为什么推荐：</strong>Karpathy 的代码以极致简洁著称。读完 micrograd，你会彻底理解「训练神经网络」到底在做什么——前向传播计算输出，反向传播计算梯度，梯度下降更新参数。这三个概念是所有深度学习（包括 LLM）的基石。</div>
+  <ul class="takeaways">
+    <li>理解计算图（Computation Graph）</li>
+    <li>手动实现反向传播（Backpropagation）</li>
+    <li>理解 PyTorch / TensorFlow 的底层原理</li>
+  </ul>
+</div>
+
+<!-- build-nanogpt -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-4);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/karpathy/build-nanogpt" target="_blank" rel="noopener">karpathy/build-nanogpt</a></span>
+    <span class="stars">⭐ 5,000+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">👤 Andrej Karpathy</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-beginner">初级</span>
+  </div>
+  <p class="desc">Karpathy 著名的 <strong>4 小时 YouTube 课程</strong>「Let's Build GPT from Scratch」的配套代码。从零开始逐行编写 GPT 模型，最终生成类似莎士比亚风格的文本。</p>
+  <div class="why"><strong>为什么推荐：</strong>目前互联网上最受欢迎的「从零写 GPT」教程。Karpathy 会解释每一步的设计动机，而不是简单地让你抄代码。配合视频食用效果最佳。</div>
+  <ul class="takeaways">
+    <li>理解 Tokenization（分词）</li>
+    <li>理解 Self-Attention 与 Multi-Head Attention</li>
+    <li>理解 Transformer Block 的完整结构</li>
+    <li>理解生成式模型的采样策略（Temperature、Top-K、Top-P）</li>
+  </ul>
+</div>
+
+<!-- nanoGPT -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-3);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">karpathy/nanoGPT</a></span>
+    <span class="stars">⭐ 57,800+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">👤 Andrej Karpathy</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-beginner">初级</span>
+  </div>
+  <p class="desc">「最简单、最快速的 GPT 训练/微调仓库」。nanoGPT 是 build-nanogpt 的工程化版本，代码结构清晰，核心约 300 行，覆盖数据加载、模型定义、训练循环、评估、推理全流程。</p>
+  <div class="why"><strong>为什么推荐：</strong>nanoGPT 是学习 LLM 训练的黄金标准入口。很多后续项目（minimind 等）都受其启发。你可以在自己的 GPU 上训练一个能生成合理文本的小型 GPT。</div>
+  <ul class="takeaways">
+    <li>完整的 LLM 训练流程</li>
+    <li>理解训练参数（batch size、learning rate、gradient accumulation）</li>
+    <li>GPU 内存管理和混合精度训练</li>
+  </ul>
+</div>
+
+<!-- minimind -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-1);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/jingyaogong/minimind" target="_blank" rel="noopener">jingyaogong/minimind</a></span>
+    <span class="stars">⭐ 49,400+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">👤 jingyaogong</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="meta-tag">🇨🇳 中文友好</span>
+    <span class="difficulty diff-beginner">初级</span>
+  </div>
+  <p class="desc"><strong>「2 小时从 0 训练 64M 参数的小 LLM」</strong>——中文社区最受欢迎的 LLM 入门项目。极简实现 Pretraining → SFT → DPO/RLHF 的完整流程，可在消费级 GPU 上跑通。</p>
+  <div class="why"><strong>为什么推荐：</strong>中文用户学习 LLM 的最佳入口。文档全中文，代码注释详尽，数据处理针对中文语料优化。在 Colab 免费版上即可跑完全流程，真正建立起「训练大模型」的体感。</div>
+  <ul class="takeaways">
+    <li>预训练（Pretraining）完整流程</li>
+    <li>SFT 数据准备和训练</li>
+    <li>RLHF/DPO 基本原理</li>
+    <li>中文语料处理和 Tokenization</li>
+  </ul>
+</div>
+
+<!-- modded-nanogpt -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-5);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/KellerJordan/modded-nanogpt" target="_blank" rel="noopener">KellerJordan/modded-nanogpt</a></span>
+    <span class="stars">⭐ 5,200+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">👤 KellerJordan</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-intermediate">中级</span>
+  </div>
+  <p class="desc">nanoGPT 的魔改加速版——<strong>124M 参数的 GPT 只需 90 秒完成训练</strong>（8×H100），展示现代 LLM 训练中各种加速技巧的极致应用。</p>
+  <div class="why"><strong>为什么推荐：</strong>当你理解了基础版本后，这个项目告诉你「如何让训练快 100 倍」。引入混合精度训练、Flash Attention、Fused AdamW、torch.compile 等现代技巧，是「从玩具到工业级」的关键桥梁。</div>
+  <ul class="takeaways">
+    <li>混合精度训练（bfloat16 / float16）</li>
+    <li>Flash Attention 加速原理</li>
+    <li>Fused AdamW 优化器</li>
+    <li>torch.compile 使用</li>
+  </ul>
+</div>
+
+<!-- 1.2 -->
+<h3 class="subsection-heading" id="s1-2">1.2 进阶级：动手实践</h3>
+
+<!-- LLMs-from-scratch -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-1);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/rasbt/LLMs-from-scratch" target="_blank" rel="noopener">rasbt/LLMs-from-scratch</a></span>
+    <span class="stars">⭐ 92,300+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">👤 Sebastian Raschka</span>
+    <span class="meta-tag">📓 Jupyter Notebook</span>
+    <span class="difficulty diff-intermediate">中级</span>
+  </div>
+  <p class="desc"><strong>GitHub 上最受欢迎的 LLM 学习项目</strong>，配套 O'Reilly 畅销书。通过精心设计的 Jupyter Notebook 逐步实现 GPT 类模型的每一个组件。7 章覆盖：LLM 概述 → 文本处理 → Attention 机制 → GPT 实现 → 预训练 → 微调 → RLHF。</p>
+  <div class="why"><strong>为什么推荐：</strong>这是目前最系统、最完整的「从零学 LLM」资源。Raschka 是顶级 AI 教育者，讲解严谨而不失可读。有中文翻译版（见下方 datawhalechina 项目）。</div>
+  <ul class="takeaways">
+    <li>LLM 完整生命周期的系统理解</li>
+    <li>每一步都有对应的 Notebook 实操</li>
+    <li>从理论到代码的无缝衔接</li>
+  </ul>
+</div>
+
+<!-- datawhalechina -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-1);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/datawhalechina/llms-from-scratch-cn" target="_blank" rel="noopener">datawhalechina/llms-from-scratch-cn</a></span>
+    <span class="stars">⭐ 4,100+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 Datawhale</span>
+    <span class="meta-tag">📓 Jupyter Notebook</span>
+    <span class="meta-tag">🇨🇳 中文</span>
+    <span class="difficulty diff-intermediate">中级</span>
+  </div>
+  <p class="desc">Raschka《Build an LLM from Scratch》的<strong>中文社区翻译版</strong>，由国内知名开源学习社区 Datawhale 维护。补充了大量中文语境下的注释和扩展材料。</p>
+  <div class="why"><strong>为什么推荐：</strong>中文读者的不二之选。Datawhale 是国内最好的 AI 开源学习社区之一，翻译质量有保障，社群活跃，遇到问题可以及时交流。</div>
+  <ul class="takeaways">
+    <li>与英文原版完全同步的知识体系</li>
+    <li>中文语境下的补充解释</li>
+    <li>活跃的中文学习社群支持</li>
+  </ul>
+</div>
+
+<!-- litgpt -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-3);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/Lightning-AI/litgpt" target="_blank" rel="noopener">Lightning-AI/litgpt</a></span>
+    <span class="stars">⭐ 13,300+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 Lightning AI</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-intermediate">中高级</span>
+  </div>
+  <p class="desc"><strong>20+ 高性能 LLM 实现 + 预训练/微调/部署配方</strong>。工业级 LLM 训练框架，支持 Llama 2/3、Mistral、Gemma、Falcon、Phi 等几乎所有主流开源模型。</p>
+  <div class="why"><strong>为什么推荐：</strong>从「玩具级别」进入「实战级别」的最佳选择。在真实模型架构上实验，同时保持代码可读性。支持 LoRA、QLoRA、全参数微调、量化部署等完整功能。</div>
+  <ul class="takeaways">
+    <li>20+ 主流模型架构对比学习</li>
+    <li>多种微调策略（LoRA / QLoRA / 全参数）</li>
+    <li>模型量化和分布式训练</li>
+  </ul>
+</div>
+
+<!-- tinygrad -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-5);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/tinygrad/tinygrad" target="_blank" rel="noopener">tinygrad/tinygrad</a></span>
+    <span class="stars">⭐ 32,600+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">👤 George Hotz (geohot)</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-intermediate">中高级</span>
+  </div>
+  <p class="desc">从零实现的深度学习框架，在极简代码量下实现完整的神经网络训练和推理。介于 PyTorch 和 micrograd 之间——比 PyTorch 简单得多，但比 micrograd 强大得多。</p>
+  <div class="why"><strong>为什么推荐：</strong>tinygrad 让你理解「PyTorch 底层到底在做什么」。通过阅读源码深入理解张量运算、计算图构建优化、算子融合、多后端支持、JIT 编译等框架核心概念。</div>
+  <ul class="takeaways">
+    <li>张量运算的底层实现</li>
+    <li>计算图构建和优化</li>
+    <li>算子融合（Operator Fusion）</li>
+    <li>多后端支持（GPU / CPU / Metal / CUDA）</li>
+  </ul>
+</div>
+
+<!-- transformer -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-2);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/hyunwoongko/transformer" target="_blank" rel="noopener">hyunwoongko/transformer</a></span>
+    <span class="stars">⭐ 4,500+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">👤 hyunwoongko</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-intermediate">中级</span>
+  </div>
+  <p class="desc"><strong>纯 PyTorch 实现的 Transformer</strong>——「Attention Is All You Need」论文的最简洁复现。代码极其干净，注释详尽。</p>
+  <div class="why"><strong>为什么推荐：</strong>在深入 GPT 类 Decoder-only 架构之前，理解完整的 Encoder-Decoder Transformer 非常重要。这个项目帮你建立对 Transformer 的完整认知。</div>
+  <ul class="takeaways">
+    <li>Encoder-Decoder 架构</li>
+    <li>Self-Attention vs Cross-Attention</li>
+    <li>Positional Encoding（位置编码）</li>
+    <li>Layer Normalization 与 Residual Connection</li>
+  </ul>
+</div>
+
+<!-- 1.3 -->
+<h3 class="subsection-heading" id="s1-3">1.3 高级 / 生产级：训练与微调</h3>
+
+<!-- LlamaFactory -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-1);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/hiyouga/LlamaFactory" target="_blank" rel="noopener">hiyouga/LlamaFactory</a></span>
+    <span class="stars">⭐ 71,100+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">👤 hiyouga</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="meta-tag">📄 ACL 2024</span>
+    <span class="difficulty diff-intermediate">中级</span>
+  </div>
+  <p class="desc"><strong>LLM 微调的终极框架</strong>——支持 100+ 种模型的统一高效微调，提供 Web UI 操作界面。当前最流行的 LLM 微调工具，已被大量学术论文和企业项目采用。</p>
+  <div class="why"><strong>为什么推荐：</strong>将 LLM 微调的门槛降到最低。Web UI 中配置参数即可完成微调，同时支持命令行精细化控制。支持 Full Fine-tuning、Freeze、LoRA、QLoRA、增量预训练、指令微调、RLHF/DPO 全流程。</div>
+  <ul class="takeaways">
+    <li>100+ 模型统一微调接口</li>
+    <li>Web UI 可视化操作</li>
+    <li>导出为 Ollama / llama.cpp 格式</li>
+  </ul>
+</div>
+
+<!-- Unsloth -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-3);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/unslothai/unsloth" target="_blank" rel="noopener">unslothai/unsloth</a></span>
+    <span class="stars">⭐ 63,900+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 Unsloth AI</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-intermediate">中级</span>
+  </div>
+  <p class="desc"><strong>微调加速 2-5 倍，显存减半</strong>——通过手写 CUDA 内核和 Triton 算子大幅优化 LoRA/QLoRA 微调的速度和显存占用。与 HuggingFace 生态完全兼容，改 2 行代码即可加速。</p>
+  <div class="why"><strong>为什么推荐：</strong>如果只有一张消费级显卡（RTX 3090/4090），Unsloth 让你能微调原本跑不动的模型。内置 250+ 微调 Notebook 示例，开箱即用。</div>
+  <ul class="takeaways">
+    <li>2-5× 微调加速</li>
+    <li>50-80% 显存节省</li>
+    <li>手写优化 CUDA 内核</li>
+    <li>250+ 内置 Notebook 示例</li>
+  </ul>
+</div>
+
+<!-- 1.4 -->
+<h3 class="subsection-heading" id="s1-4">1.4 推理与部署</h3>
+
+<!-- llama.cpp -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-5);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener">ggml-org/llama.cpp</a></span>
+    <span class="stars">⭐ 109,300+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 GGML Org</span>
+    <span class="meta-tag">🔧 C/C++</span>
+    <span class="difficulty diff-advanced">中高级</span>
+  </div>
+  <p class="desc"><strong>纯 C/C++ LLM 推理引擎</strong>，无需任何 Python 依赖。Ollama、LM Studio 等热门工具都基于它构建。包含模型量化（2-bit 到 8-bit）、KV Cache 管理、内存优化等核心实践。</p>
+  <div class="why"><strong>为什么推荐：</strong>阅读源码是理解「LLM 推理底层」的最佳方式。包含 GGUF 格式、KV Cache、自回归推理流程、CPU 高性能矩阵运算等核心概念。</div>
+  <ul class="takeaways">
+    <li>模型量化原理（GGUF 格式）</li>
+    <li>KV Cache 核心概念</li>
+    <li>自回归推理底层流程</li>
+    <li>内存映射（mmap）在推理中的应用</li>
+  </ul>
+</div>
+
+<!-- Ollama -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-4);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/ollama/ollama" target="_blank" rel="noopener">ollama/ollama</a></span>
+    <span class="stars">⭐ 171,100+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 Ollama</span>
+    <span class="meta-tag">🔧 Go</span>
+    <span class="difficulty diff-beginner">使用简单</span>
+  </div>
+  <p class="desc"><strong>「Docker for LLMs」</strong>——一条命令在本地运行各种开源大模型。封装了 llama.cpp 的复杂性，提供友好的 CLI 和 REST API。</p>
+  <div class="why"><strong>为什么推荐：</strong>作为学习者，需要方便的方式实验不同模型。Ollama 让你轻松在本地试玩 Llama、Qwen、DeepSeek、Mistral 等模型，快速建立对模型能力和差异的认知。</div>
+  <ul class="takeaways">
+    <li>一键拉取和运行模型</li>
+    <li>模型管理和版本控制</li>
+    <li>兼容 OpenAI 格式的 REST API</li>
+    <li>Modelfile 模型定制</li>
+  </ul>
+</div>
+
+<!-- 1.5 Learning Path -->
+<h3 class="subsection-heading" id="s1-5">1.5 推荐学习路径</h3>
+
+<div class="path-box">
+  <h4>大模型学习路径（8 周）</h4>
+  <div class="path-steps">
+    <span class="step" style="border-color: #43e97b;">micrograd</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #43e97b;">build-nanogpt</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #4facfe;">nanoGPT</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #667eea;">minimind</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #667eea;">LLMs-from-scratch</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #f0883e;">litgpt</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #f0883e;">LlamaFactory</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #f85149;">llama.cpp</span>
+  </div>
+  <p style="margin-top:1rem;font-size:0.8rem;color:var(--text-muted);">
+    🟢 第1-2周：理解反向传播 + GPT 架构 &nbsp;|&nbsp;
+    🔵 第3-4周：完整训练流程实操 &nbsp;|&nbsp;
+    🟣 第5-6周：系统化深入学习 &nbsp;|&nbsp;
+    🟠 第7-8周：工业级实践 &nbsp;|&nbsp;
+    🔴 持续：推理底层
+  </p>
+</div>
+
+<!-- ═══════════════════════ PART 2 ═══════════════════════ -->
+<h2 class="section-heading" id="part2">第二部分：学习搭建 AI Agent</h2>
+
+<!-- 2.1 -->
+<h3 class="subsection-heading" id="s2-1">2.1 入门级：理解 Agent 概念</h3>
+
+<p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.92rem;">
+Agent 的本质 = <strong style="color: var(--accent);">LLM</strong> + <strong style="color: var(--accent2);">工具调用</strong> + <strong style="color: var(--accent3);">记忆</strong> + <strong style="color: var(--accent4);">规划</strong>。在动手写代码之前，先理解这四件事分别是什么。
+</p>
+
+<!-- agents-course -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-3);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/huggingface/agents-course" target="_blank" rel="noopener">huggingface/agents-course</a></span>
+    <span class="stars">⭐ 28,500+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 HuggingFace</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-beginner">入门</span>
+  </div>
+  <p class="desc"><strong>HuggingFace 官方免费 AI Agent 课程</strong>。从基本概念到 Tool Use、Memory、Planning、Multi-Agent 等核心主题。理论清晰，代码可直接运行。</p>
+  <div class="why"><strong>为什么推荐：</strong>学习 Agent 的最佳起点。HuggingFace 课程质量极高，且完全免费。6 章覆盖 Agent 全部核心概念。</div>
+  <ul class="takeaways">
+    <li>Agent 概述与核心概念</li>
+    <li>工具与动作（Tools & Actions）</li>
+    <li>记忆系统（Memory Systems）</li>
+    <li>规划与推理（Planning & Reasoning）</li>
+    <li>多智能体系统（Multi-Agent）</li>
+    <li>Agent 评测（Evaluation）</li>
+  </ul>
+</div>
+
+<!-- smolagents -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-4);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/huggingface/smolagents" target="_blank" rel="noopener">huggingface/smolagents</a></span>
+    <span class="stars">⭐ 27,100+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 HuggingFace</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-beginner">入门</span>
+  </div>
+  <p class="desc"><strong>「极简 Agent 库——agents that think in code」</strong>。核心理念是让 Agent 通过写代码来执行动作，而非 JSON 格式的 function call。代码量极低但功能完整。</p>
+  <div class="why"><strong>为什么推荐：</strong>一个下午就能通读全部源码，彻底理解 Agent 内部如何工作。Code Agent 的设计理念让你用代码而非 JSON 表达动作，更直观。</div>
+  <ul class="takeaways">
+    <li>Code Agent 设计理念</li>
+    <li>Tool Use 定义和调用</li>
+    <li>短期和长期记忆管理</li>
+    <li>Multi-Agent 编排</li>
+  </ul>
+</div>
+
+<!-- GenAI_Agents -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-2);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/NirDiamant/GenAI_Agents" target="_blank" rel="noopener">NirDiamant/GenAI_Agents</a></span>
+    <span class="stars">⭐ 21,900+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">👤 Nir Diamant</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-beginner">入门</span>
+  </div>
+  <p class="desc"><strong>50+ 生成式 AI Agent 教程和完整实现</strong>——从最简单的对话机器人到复杂的多 Agent 协作系统，每个案例都有完整代码。</p>
+  <div class="why"><strong>为什么推荐：</strong>练习 Agent 开发的「最佳习题集」。涵盖基础聊天 Agent、RAG Agent、Tool Use Agent、Planning Agent、Reflection Agent、Multi-Agent Collaboration 等全部模式。</div>
+  <ul class="takeaways">
+    <li>各种 Agent 模式的完整实现</li>
+    <li>独立的教程可灵活按需学习</li>
+    <li>从简单到复杂的渐进式实践</li>
+  </ul>
+</div>
+
+<!-- 2.2 -->
+<h3 class="subsection-heading" id="s2-2">2.2 进阶级：主流框架</h3>
+
+<!-- LangChain -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-1);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/langchain-ai/langchain" target="_blank" rel="noopener">langchain-ai/langchain</a></span>
+    <span class="stars">⭐ 136,300+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 LangChain AI</span>
+    <span class="meta-tag">🔷 TypeScript / Python</span>
+    <span class="difficulty diff-intermediate">中级</span>
+  </div>
+  <p class="desc"><strong>Agent 开发的事实标准</strong>——最流行的 LLM 应用开发框架，拥有最丰富的生态：200+ 集成、海量教程和模板、活跃的社区。</p>
+  <div class="why"><strong>为什么推荐：</strong>市场上大量 Agent 应用都用 LangChain 构建，学会它意味着你能理解和修改大量现有项目。建议先学 Agent 和 Tools 部分，理解核心概念后再深入。</div>
+  <ul class="takeaways">
+    <li>Model I/O（模型输入输出）</li>
+    <li>Retrieval（RAG 核心）</li>
+    <li>Agents 循环和 Chains 链式调用</li>
+    <li>Memory 管理和 Callbacks 回调</li>
+  </ul>
+</div>
+
+<!-- LangGraph -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-3);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/langchain-ai/langgraph" target="_blank" rel="noopener">langchain-ai/langgraph</a></span>
+    <span class="stars">⭐ 31,600+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 LangChain AI</span>
+    <span class="meta-tag">🔷 TypeScript / Python</span>
+    <span class="difficulty diff-advanced">中高级</span>
+  </div>
+  <p class="desc"><strong>「用图来构建可控的 Agent」</strong>——将 Agent 决策流程建模为状态图（StateGraph），节点代表动作，边代表状态转移。比传统 ReAct Loop 更灵活、更可控。</p>
+  <div class="why"><strong>为什么推荐：</strong>目前最值得深入学习的 Agent 框架。图结构天然适合表达复杂多步骤 Agent 逻辑，支持分支、循环、条件路由、人工审批、检查点恢复等高级控制流。</div>
+  <ul class="takeaways">
+    <li>StateGraph 状态图设计</li>
+    <li>Node（动作节点）和 Edge（流程转移）</li>
+    <li>Conditional Edge 分支逻辑</li>
+    <li>Checkpointing 暂停和恢复</li>
+    <li>Human-in-the-Loop 人工审批</li>
+  </ul>
+</div>
+
+<!-- OpenAI Agents -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-2);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener">openai/openai-agents-python</a></span>
+    <span class="stars">⭐ 26,100+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 OpenAI</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-intermediate">中级</span>
+  </div>
+  <p class="desc"><strong>OpenAI 官方 Agent SDK</strong>——轻量级但功能强大的多 Agent 工作流框架。Agent = instructions + tools + handoffs，设计理念清晰。</p>
+  <div class="why"><strong>为什么推荐：</strong>最「官方」的 Agent 实现方式，代码质量极高。如果你的应用主要使用 OpenAI 模型，这是最佳选择。Handoff、Guardrails、Tracing 等特性开箱即用。</div>
+  <ul class="takeaways">
+    <li>Agent 三要素：指令 + 工具 + 交接</li>
+    <li>Handoff（Agent 间控制权交接）</li>
+    <li>Guardrails（输入/输出安全检查）</li>
+    <li>Tracing（完整执行链路追踪）</li>
+  </ul>
+</div>
+
+<!-- CrewAI -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-5);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/crewAIInc/crewAI" target="_blank" rel="noopener">crewAIInc/crewAI</a></span>
+    <span class="stars">⭐ 51,000+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 CrewAI</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-intermediate">中级</span>
+  </div>
+  <p class="desc"><strong>「角色扮演式多 Agent 协作框架」</strong>——定义 Agent 的角色（Role）、目标（Goal）、背景故事（Backstory），让多个 Agent 像团队一样协作完成复杂任务。</p>
+  <div class="why"><strong>为什么推荐：</strong>理念非常直观——像组建人类团队一样组建 Agent 团队。特别适合构建需要多视角、多步骤的复杂任务，如内容创作（研究员→写手→审核）。</div>
+  <ul class="takeaways">
+    <li>Agent 角色、目标、背景故事定义</li>
+    <li>Task 分配和 Crew 团队编排</li>
+    <li>顺序（sequential）和层级（hierarchical）执行</li>
+  </ul>
+</div>
+
+<!-- AutoGPT -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-1);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/Significant-Gravitas/AutoGPT" target="_blank" rel="noopener">Significant-Gravitas/AutoGPT</a></span>
+    <span class="stars">⭐ 184,100+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 Significant Gravitas</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-advanced">中高级</span>
+  </div>
+  <p class="desc"><strong>自主 Agent 鼻祖</strong>——2023 年引爆 AI Agent 热潮的项目，GitHub 历史上增长最快的开源项目之一。让 LLM 在「设定目标 → 制定计划 → 执行 → 评估 → 调整」的循环中自主运作。</p>
+  <div class="why"><strong>为什么推荐：</strong>作为学习 Agent 架构设计的项目非常有价值。完整实现了自主 Agent 的所有核心组件：规划器、执行器、记忆系统、工具管理、反馈循环。</div>
+  <ul class="takeaways">
+    <li>Prompt Strategy 提示策略设计</li>
+    <li>Command System 命令系统</li>
+    <li>Memory Management 记忆管理</li>
+    <li>自主 Agent 的完整架构模式</li>
+  </ul>
+</div>
+
+<!-- 2.3 -->
+<h3 class="subsection-heading" id="s2-3">2.3 高级 / 生产级：企业级应用</h3>
+
+<!-- Dify -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-3);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/langgenius/dify" target="_blank" rel="noopener">langgenius/dify</a></span>
+    <span class="stars">⭐ 140,800+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 LangGenius</span>
+    <span class="meta-tag">🔷 TypeScript / Python</span>
+    <span class="difficulty diff-beginner">使用简单 · 二次开发高级</span>
+  </div>
+  <p class="desc"><strong>当前最火的 AI Agent 工作流平台</strong>——可视化拖拽编排 LLM、知识库、工具、API，构建复杂 Agent 应用。非技术用户的首选、开发者的原型利器。</p>
+  <div class="why"><strong>为什么推荐：</strong>无需深入代码即可搭建功能完整的 Agent 应用。可视化工作流、知识库（RAG）、工具集成、API 发布、100+ 模型支持——是理解「生产级 Agent 系统由哪些组件构成」的最佳案例。</div>
+  <ul class="takeaways">
+    <li>可视化工作流编排（拖拽式）</li>
+    <li>知识库 RAG（文档→向量化→检索）</li>
+    <li>Agent 模式：ReAct、Function Calling</li>
+    <li>一键发布 REST API</li>
+    <li>完整日志与成本监控</li>
+  </ul>
+</div>
+
+<!-- deer-flow -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-1);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/bytedance/deer-flow" target="_blank" rel="noopener">bytedance/deer-flow</a></span>
+    <span class="stars">⭐ 66,300+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 ByteDance 字节跳动</span>
+    <span class="meta-tag">🔷 TypeScript</span>
+    <span class="difficulty diff-advanced">高级</span>
+  </div>
+  <p class="desc"><strong>字节跳动开源的「长周期 SuperAgent」框架</strong>——处理需数分钟到数小时的复杂任务。配备规划工具、沙箱执行、记忆系统、子 Agent 生成等生产级能力。</p>
+  <div class="why"><strong>为什么推荐：</strong>目前最接近真实生产级 Agent 系统的开源项目。代表了大型科技公司对 Agent 的技术理解。适合有经验、想了解「真正的 SuperAgent 是如何设计的」的开发者。</div>
+  <ul class="takeaways">
+    <li>Planning Tool（大任务→子任务分解）</li>
+    <li>Sandbox 安全代码执行</li>
+    <li>Memory 跨会话记忆</li>
+    <li>Subagent Spawning（子 Agent 动态生成）</li>
+  </ul>
+</div>
+
+<!-- pydantic-ai -->
+<div class="project-card">
+  <div class="card-accent" style="background: var(--gradient-4);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/pydantic/pydantic-ai" target="_blank" rel="noopener">pydantic/pydantic-ai</a></span>
+    <span class="stars">⭐ 16,900+</span>
+  </div>
+  <div class="meta-row">
+    <span class="meta-tag">🏢 Pydantic Team</span>
+    <span class="meta-tag">🐍 Python</span>
+    <span class="difficulty diff-intermediate">中级</span>
+  </div>
+  <p class="desc"><strong>「Pydantic 风格的 Agent 框架」</strong>——以类型安全为核心设计理念，利用 Pydantic 的数据验证和序列化能力，构建结构化、可测试、可维护的 Agent 应用。</p>
+  <div class="why"><strong>为什么推荐：</strong>后端开发者的最爱。用类型系统约束 Agent 输入输出，让 Agent 行为可预测、可测试。代码质量极高，是学习「如何优雅地构建 Agent 框架」的绝佳案例。</div>
+  <ul class="takeaways">
+    <li>类型安全的 Tool 定义和调用</li>
+    <li>结构化输出（Structured Output）</li>
+    <li>依赖注入系统</li>
+    <li>完整的类型提示</li>
+  </ul>
+</div>
+
+<!-- 2.4 -->
+<h3 class="subsection-heading" id="s2-4">2.4 综合资源合集</h3>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+
+<div class="project-card" style="margin:0;">
+  <div class="card-accent" style="background: var(--accent);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/e2b-dev/awesome-ai-agents" target="_blank" rel="noopener">e2b-dev/awesome-ai-agents</a></span>
+    <span class="stars">⭐ 27,700+</span>
+  </div>
+  <p class="desc">AI Agent 领域最大的资源合集，涵盖框架、工具、平台、论文、教程等各类资源，持续更新。</p>
+</div>
+
+<div class="project-card" style="margin:0;">
+  <div class="card-accent" style="background: var(--accent2);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/caramaschiHG/awesome-ai-agents-2026" target="_blank" rel="noopener">awesome-ai-agents-2026</a></span>
+    <span class="stars">⭐ 600+</span>
+  </div>
+  <p class="desc">2026 年最新 Agent 资源合集，300+ 资源、20+ 类别、每月更新。</p>
+</div>
+
+<div class="project-card" style="margin:0;">
+  <div class="card-accent" style="background: var(--accent3);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/martimfasantos/ai-agents-frameworks" target="_blank" rel="noopener">ai-agents-frameworks</a></span>
+    <span class="stars">⭐ 500+</span>
+  </div>
+  <p class="desc">主流 Agent 框架实战对比，从基础到生产级，帮你选择最合适的框架。</p>
+</div>
+
+<div class="project-card" style="margin:0;">
+  <div class="card-accent" style="background: var(--accent4);"></div>
+  <div class="card-header">
+    <span class="card-title"><a href="https://github.com/adongwanai/AgentGuide" target="_blank" rel="noopener">adongwanai/AgentGuide</a></span>
+    <span class="stars">⭐ 4,600+</span>
+  </div>
+  <p class="desc">中文 Agent 开发完全指南，LangGraph 实战 + 高级 RAG + 面试题库。</p>
+</div>
+
+</div>
+
+<!-- 2.5 Learning Path -->
+<h3 class="subsection-heading" id="s2-5">2.5 推荐学习路径</h3>
+
+<div class="path-box">
+  <h4>Agent 学习路径（8 周）</h4>
+  <div class="path-steps">
+    <span class="step" style="border-color: #43e97b;">agents-course</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #43e97b;">smolagents</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #4facfe;">GenAI_Agents</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #667eea;">langgraph</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #f0883e;">crewAI</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #f0883e;">deepagents</span><span class="arrow">→</span>
+    <span class="step" style="border-color: #f85149;">dify</span>
+  </div>
+  <p style="margin-top:1rem;font-size:0.8rem;color:var(--text-muted);">
+    🟢 第1-2周：建立理论基础 &nbsp;|&nbsp;
+    🔵 第3-4周：源码理解 + 动手实践 &nbsp;|&nbsp;
+    🟣 第5-6周：掌握图状态机 Agent &nbsp;|&nbsp;
+    🟠 第7-8周：多 Agent 协作 + 生产部署 &nbsp;|&nbsp;
+    🔴 持续：SuperAgent 架构
+  </p>
+</div>
+
+<!-- ═══════════════════════ PART 3 ═══════════════════════ -->
+<h2 class="section-heading" id="part3">第三部分：综合建议</h2>
+
+<h3 style="font-size:1.15rem; margin:2rem 0 1rem;">两条路同时走的综合学习计划</h3>
+
+<!-- Phase 1 -->
+<h4 style="color: var(--accent2); margin: 1.5rem 0 0.8rem;">Phase 1：快速建立全局认知（2 周）</h4>
+<table class="schedule-table">
+  <tr><th style="width:12%">周次</th><th style="width:44%">LLM 方向</th><th style="width:44%">Agent 方向</th></tr>
+  <tr>
+    <td class="s-week">第 1 周</td>
+    <td>micrograd → build-nanogpt 视频</td>
+    <td>HuggingFace Agents Course（第 1-3 章）</td>
+  </tr>
+  <tr>
+    <td class="s-week">第 2 周</td>
+    <td>nanoGPT 代码精读 + 本地训练</td>
+    <td>HuggingFace Agents Course（第 4-6 章）</td>
+  </tr>
+</table>
+<p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;"><strong>目标：</strong>理解 LLM 核心原理（Attention + Transformer），同时建立 Agent 全局认知。</p>
+
+<!-- Phase 2 -->
+<h4 style="color: var(--accent3); margin: 1.5rem 0 0.8rem;">Phase 2：动手实践加深理解（3 周）</h4>
+<table class="schedule-table">
+  <tr><th style="width:12%">周次</th><th style="width:44%">LLM 方向</th><th style="width:44%">Agent 方向</th></tr>
+  <tr>
+    <td class="s-week">第 3 周</td>
+    <td>minimind 完整流程（预训练→SFT→DPO）</td>
+    <td>smolagents 源码精读</td>
+  </tr>
+  <tr>
+    <td class="s-week">第 4 周</td>
+    <td>LLMs-from-scratch（第 1-4 章）</td>
+    <td>GenAI_Agents（选 5-10 个案例实践）</td>
+  </tr>
+  <tr>
+    <td class="s-week">第 5 周</td>
+    <td>LLMs-from-scratch（第 5-7 章）</td>
+    <td>LangGraph 入门（构建第一个 Graph Agent）</td>
+  </tr>
+</table>
+<p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;"><strong>目标：</strong>跑通 LLM 训练全流程，能独立构建简单 Agent 系统。</p>
+
+<!-- Phase 3 -->
+<h4 style="color: var(--accent); margin: 1.5rem 0 0.8rem;">Phase 3：工业级进阶（3 周）</h4>
+<table class="schedule-table">
+  <tr><th style="width:12%">周次</th><th style="width:44%">LLM 方向</th><th style="width:44%">Agent 方向</th></tr>
+  <tr>
+    <td class="s-week">第 6 周</td>
+    <td>litgpt 深入研究多模型架构</td>
+    <td>LangGraph 进阶（Subgraphs + Checkpointing）</td>
+  </tr>
+  <tr>
+    <td class="s-week">第 7 周</td>
+    <td>LlamaFactory + Unsloth 微调实战</td>
+    <td>crewAI 多 Agent 协作</td>
+  </tr>
+  <tr>
+    <td class="s-week">第 8 周</td>
+    <td>用微调好的模型 + Ollama 部署</td>
+    <td>Dify 搭建完整 Agent 应用（接入自己的模型）</td>
+  </tr>
+</table>
+<p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.3rem;"><strong>目标：</strong>拥有自己微调的模型，并搭建接入自己模型的 Agent 应用。</p>
+
+<!-- Phase 4 -->
+<h4 style="color: var(--accent4); margin: 1.5rem 0 0.8rem;">Phase 4：持续深造</h4>
+<ul style="color: var(--text-muted); font-size:0.9rem; padding-left:1.5rem;">
+  <li><strong>LLM 方向：</strong>阅读 llama.cpp 源码理解推理底层，尝试 tinygrad 理解框架设计</li>
+  <li><strong>Agent 方向：</strong>研究 deer-flow 理解 SuperAgent 架构，学习 pydantic-ai 提升代码质量</li>
+</ul>
+
+<!-- Hardware -->
+<h3 style="font-size:1.15rem; margin:2.5rem 0 1rem;">硬件建议</h3>
+<table class="hw-table">
+  <tr><th>学习阶段</th><th>最低配置</th><th>推荐配置</th></tr>
+  <tr><td>micrograd / nanoGPT</td><td>CPU 即可</td><td>任意 GPU</td></tr>
+  <tr><td>minimind（64M）</td><td>Google Colab 免费版（T4）</td><td>RTX 3060+</td></tr>
+  <tr><td>LLMs-from-scratch</td><td>Google Colab 免费版</td><td>RTX 3060+</td></tr>
+  <tr><td>LlamaFactory 微调（7B+LoRA）</td><td>RTX 3090/4090 24GB</td><td>A100 40GB</td></tr>
+  <tr><td>Agent 框架学习</td><td>CPU 即可（调用 API）</td><td>任意配置</td></tr>
+</table>
+<p style="font-size:0.85rem; color: var(--text-muted); margin: 0.5rem 0 0;">
+  💡 <strong>省钱技巧：</strong>LLM 训练可用 Google Colab（免费 T4 GPU）或 AutoDL（国内便宜租 GPU）；Agent 框架学习完全不需要 GPU（调用云端 API 即可）。
+</p>
+
+<!-- Principles -->
+<h3 style="font-size:1.15rem; margin:2.5rem 0 1rem;">核心原则</h3>
+<ol class="principles">
+  <li><strong>先理解原理，再追求规模</strong>——用 nanoGPT / minimind 理解 100M 参数模型的每一个细节，比直接跑 7B 模型收益大得多</li>
+  <li><strong>先调 API，再训模型</strong>——Agent 学习用 API 即可，不要上来就想微调模型做 Agent（那是两个独立的复杂问题）</li>
+  <li><strong>读源码比读文档更重要</strong>——这些精选项目都以代码简洁著称，每个都值得花时间精读源码</li>
+  <li><strong>记录学习笔记</strong>——建议 fork 这些项目并在上面写注释，把理解沉淀下来</li>
+</ol>
+
+<!-- Total Stars -->
+<div style="text-align: center; margin: 3rem 0 1rem;">
+  <div style="font-size: 2.5rem; font-weight: 800; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">1,300,000+</div>
+  <div style="color: var(--text-muted); font-size: 0.85rem;">本文档涵盖项目的 GitHub Stars 总和</div>
+</div>
+
+</div><!-- .container -->
+
+<footer class="site-footer">
+  <p>最后更新于 2026-05-10 · Star 数据源自 GitHub API · 实时数据可能有小幅波动</p>
+  <p style="margin-top:0.3rem;">Made with ❤️ for learners</p>
+</footer>
+
+</body>
+</html>
